@@ -6,11 +6,7 @@ A small, single-user reading list for books, built with Next.js (App Router), Ty
 
 **Optional task delivered:** *Track database changes with migrations*, built on its own branch and merged through [pull request #4](https://github.com/TuringCollegeSubmissions/mmolin-BAI.1.8/pull/4). See [Database migrations](#database-migrations).
 
-![Reading List screenshot](docs/screenshot.png)
-
-On a phone-width screen (393 px wide, the iPhone 16 size in the browser's device mode) the form fields stack into a single column:
-
-<img src="docs/screenshot-phone.png" width="300" alt="Reading List on a phone-width screen: the add-book form with fields stacked in one column">
+![Reading List screenshot: the signed-in home page](docs/screenshot.png)
 
 ## What it does
 
@@ -52,6 +48,10 @@ Then open http://localhost:3000 and sign in. Other scripts: `npm run build` (pro
 - **Data:** one table, `books`. Each row has a `user_id` column holding the owner's id (from Authentication → Users), filled in by the database from the signed-in session when a row is inserted. Other columns: `id` (the book's own unique id), `title`, `author`, `link`, `status`, `description`, `tags` (a list), `notes`, `rating` (1–5), `review`, `created_at`.
 - **Row Level Security** is on for `books`: select/insert/update/delete policies only allow rows where `user_id` equals the signed-in user, so one user cannot reach another's rows even by calling Supabase's API directly. Signed-out (anon) requests have no access at all.
 - **No browser storage:** no `localStorage` or `sessionStorage` is used; everything is in Supabase.
+
+Check that each row belongs to the right user (SQL Editor, `select user_id, title from books order by user_id;`): the two accounts' books carry two different `user_id` values, matching the ids in Authentication → Users.
+
+![SQL Editor showing books grouped by user_id for two accounts](docs/rls-query.png)
 
 How a book is created: the add form calls the `addBook` server action, which checks you are signed in, validates the fields, and inserts a row; the database stamps it with your `user_id` and a `created_at`. The page then re-reads your rows from Supabase.
 

@@ -1,18 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useItems } from "@/lib/useItems";
+import type { Item } from "@/lib/items";
 import { backupFilename, buildBackup, parseBackup } from "@/lib/backup";
-import { mergeItems } from "@/lib/storage";
+import { restoreBooks } from "@/app/(private)/actions";
 
-export default function BackupSection() {
-  const items = useItems();
-  const count = items?.length ?? 0;
+export default function BackupSection({ items }: { items: Item[] }) {
+  const count = items.length;
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   function download() {
-    if (!items) return;
     const blob = new Blob([JSON.stringify(buildBackup(items), null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -36,15 +34,16 @@ export default function BackupSection() {
       setMessage({ text: parsed.error, error: true });
       return;
     }
-    const result = mergeItems(parsed.items);
-    if (!result) {
-      setMessage({ text: "Couldn't save the restored books. Browser storage may be full or blocked.", error: true });
+    const result = await restoreBooks(parsed.items);
+    if ("error" in result) {
+      setMessage({ text: result.error, error: true });
       return;
     }
     const plural = (n: number) => `${n} ${n === 1 ? "book" : "books"}`;
     const parts = [`Restored ${plural(result.added)}`];
     if (result.skipped > 0) parts.push(`${result.skipped} already here`);
-    if (parsed.invalid > 0) parts.push(`${parsed.invalid} unreadable and left out`);
+    const unreadable = parsed.invalid + result.invalid;
+    if (unreadable > 0) parts.push(`${unreadable} unreadable and left out`);
     setMessage({ text: parts.join(", ") + ".", error: false });
   }
 
@@ -52,7 +51,7 @@ export default function BackupSection() {
     <section aria-labelledby="backup-heading" className="mt-12">
       <h2 id="backup-heading" className="label-caps">Back up your list</h2>
       <p className="mt-3 max-w-[52ch] text-muted">
-        Your books live only in this browser. If you clear site data they are gone, so keep a copy as a file.
+        Your books are stored in your account. Keep a copy as a file, or restore one from an earlier backup.
       </p>
       <button
         type="button"

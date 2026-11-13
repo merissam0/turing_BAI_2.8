@@ -1,37 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Field, { inputClass } from "./Field";
-import NotFoundMessage from "./NotFoundMessage";
 import Stars from "./Stars";
-import { useItems } from "@/lib/useItems";
 import { formatAdded, normaliseLink, parseTags, STATUS_LABELS, STATUSES, type Item, type Status } from "@/lib/items";
-import { deleteItem, updateItem } from "@/lib/storage";
+import { deleteBook, updateBook } from "@/app/(private)/actions";
 
-export default function BookDetail() {
-  const { id } = useParams<{ id: string }>();
-  const items = useItems();
+export default function BookDetail({ item }: { item: Item }) {
   const [deleted, setDeleted] = useState(false);
-
   if (deleted) return <p className="text-muted">Book deleted. Returning to your list…</p>;
-  if (items === null) return <p className="text-muted">Loading…</p>;
-  const item = items.find((i) => i.id === id);
-  if (!item) return <NotFoundMessage what="book" />;
-  return <EditForm key={item.id} item={item} onDeleted={() => setDeleted(true)} />;
-}
-
-// The book lives in localStorage, so the tab title can only be set once it has loaded.
-function useTabTitle(title: string) {
-  useEffect(() => {
-    document.title = `${title} · Reading List`;
-  }, [title]);
+  return <EditForm item={item} onDeleted={() => setDeleted(true)} />;
 }
 
 function EditForm({ item, onDeleted }: { item: Item; onDeleted: () => void }) {
   const router = useRouter();
-  useTabTitle(item.title);
+  const [pending, startTransition] = useTransition();
   const [title, setTitle] = useState(item.title);
   const [author, setAuthor] = useState(item.author);
   const [link, setLink] = useState(item.link);
@@ -50,31 +35,30 @@ function EditForm({ item, onDeleted }: { item: Item; onDeleted: () => void }) {
     const cleanLink = normaliseLink(link);
     if (cleanLink === null) return setMessage({ text: "That link doesn't look like a web address.", ok: false });
     // rating/review are saved as-is even when status is want-to-read, so nothing is lost.
-    const ok = updateItem(item.id, {
-      title: cleanTitle,
-      author: author.trim(),
-      link: cleanLink,
-      status,
-      description: description.trim(),
-      tags: parseTags(tags),
-      notes,
-      rating,
-      review,
+    startTransition(async () => {
+      const result = await updateBook(item.id, {
+        title: cleanTitle,
+        author: author.trim(),
+        link: cleanLink,
+        status,
+        description: description.trim(),
+        tags: parseTags(tags),
+        notes,
+        rating,
+        review,
+      });
+      setMessage(result.error ? { text: result.error, ok: false } : { text: "Saved.", ok: true });
     });
-    setMessage(
-      ok
-        ? { text: "Saved.", ok: true }
-        : { text: "Your browser wouldn't save this (storage may be full or blocked).", ok: false },
-    );
   }
 
   function onDelete() {
     if (!window.confirm(`Delete "${item.title}"? This can't be undone.`)) return;
-    if (!deleteItem(item.id)) {
-      return setMessage({ text: "Couldn't delete: your browser wouldn't update storage.", ok: false });
-    }
-    onDeleted();
-    router.push("/");
+    startTransition(async () => {
+      const result = await deleteBook(item.id);
+      if (result.error) return setMessage({ text: result.error, ok: false });
+      onDeleted();
+      router.push("/");
+    });
   }
 
   const sectionHeading = "font-serif text-xl font-semibold italic";
@@ -167,10 +151,10 @@ function EditForm({ item, onDeleted }: { item: Item; onDeleted: () => void }) {
           </p>
         )}
         <div className="flex items-center justify-between">
-          <button type="submit" className="min-h-11 rounded-sm bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-85">
-            Save changes
+          <button type="submit" disabled={pending} className="min-h-11 rounded-sm bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-60">
+            {pending ? "Saving…" : "Save changes"}
           </button>
-          <button type="button" onClick={onDelete} className="min-h-11 px-2 text-sm text-accent underline underline-offset-4">
+          <button type="button" onClick={onDelete} disabled={pending} className="min-h-11 px-2 text-sm text-accent underline underline-offset-4">
             Delete book
           </button>
         </div>

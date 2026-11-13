@@ -1,12 +1,12 @@
 # Reading List
 
-A small, single-user reading list for books, built with Next.js (App Router), TypeScript and Tailwind CSS. It runs locally only, with no backend and no accounts. Your list is saved in your browser.
+A small, single-user reading list for books, built with Next.js (App Router), TypeScript and Tailwind CSS. Each user signs in with email and password (Supabase Auth) and has a private list stored in Supabase. It runs locally (`npm run dev`).
 
-![Reading List screenshot](docs/screenshot.png)
+**App chosen:** the existing Reading List app (not the notes app or a new one), extended from a browser-only app into a full-stack app with a database and authentication.
 
-On a phone-width screen (393 px wide, the iPhone 16 size in the browser's device mode) the form fields stack into a single column:
+**Optional task delivered:** *Track database changes with migrations*, built on its own branch and merged through [pull request #4](https://github.com/TuringCollegeSubmissions/mmolin-BAI.1.8/pull/4). See [Database migrations](#database-migrations).
 
-<img src="docs/screenshot-phone.png" width="300" alt="Reading List on a phone-width screen: the add-book form with fields stacked in one column">
+![Reading List screenshot: the signed-in home page](docs/screenshot.png)
 
 ## What it does
 
@@ -16,7 +16,9 @@ On a phone-width screen (393 px wide, the iPhone 16 size in the browser's device
 - **Delete** a book from its page.
 - **Find books** with a search box (matches title or author) and status and tag filters, which can be combined, and sort the list by newest, oldest or title A–Z.
 - **At a glance:** each row shows the status, a star rating for read books, the tags and the date added. The top of the page summarises the list, for example "5 books · 1 read · 1 currently reading".
-- **Back up your list:** a "Download backup" button at the bottom of the home page saves your books as a JSON file, since browser storage can be cleared. "Restore from backup" reads that file back and adds any books not already in the list; it never overwrites or removes existing books.
+- **Sign in and out:** a sign-in page, and a "Sign out" button in the header once signed in. Signed-out visitors are redirected to `/login` from every other page.
+- **Private by account:** every book belongs to the user who created it, and a user only ever sees their own books.
+- **Back up your list:** a "Download backup" button at the bottom of the home page saves your books as a JSON file. "Restore from backup" reads that file back into the signed-in account and adds any books not already there; it never overwrites or removes existing books.
 - **Friendly empty and not-found states:** a message when the list is empty or no books match the filters, and a "not found" page for an unknown book or address.
 - **Responsive layout:** a single centred column with large tap targets, designed for a laptop and a phone.
 
@@ -24,29 +26,34 @@ If you switch a book back from Read, its rating and review are hidden but kept, 
 
 ## Run it locally
 
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Copy `.env.example` to `.env.local` and fill in two values from the Supabase dashboard:
+   - `NEXT_PUBLIC_SUPABASE_URL`: Project Settings → API (the Project URL).
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Project Settings → API Keys (the `sb_publishable_…` key). Never put the secret/service-role key in this app.
+3. Create the database with the migrations (see below): `supabase login`, `supabase link --project-ref <ref>`, `supabase db push --remote`.
+4. Create a test account: dashboard → Authentication → Users → Add user → Create new user, with an email and password and "Auto Confirm User" ticked. (There is no sign-up page.)
+5. Run the app:
+
 ```bash
 npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000 and sign in. Other scripts: `npm run build` (production build), `npm run lint`.
 
-Other scripts: `npm run build` (production build), `npm run lint`.
+## How data is saved and kept private
 
-## How data is saved
+- **Auth:** Supabase Auth handles email and password; the app never stores or checks passwords itself. The session lives in cookies.
+- **Route protection:** `proxy.ts` redirects signed-out requests to `/login`, and the private layout (`app/(private)/layout.tsx`) checks the user again on the server before anything renders. Every server action also checks the user.
+- **Data:** one table, `books`. Each row has a `user_id` column holding the owner's id (from Authentication → Users), filled in by the database from the signed-in session when a row is inserted. Other columns: `id` (the book's own unique id), `title`, `author`, `link`, `status`, `description`, `tags` (a list), `notes`, `rating` (1–5), `review`, `created_at`.
+- **Row Level Security** is on for `books`: select/insert/update/delete policies only allow rows where `user_id` equals the signed-in user, so one user cannot reach another's rows even by calling Supabase's API directly. Signed-out (anon) requests have no access at all.
+- **No browser storage:** no `localStorage` or `sessionStorage` is used; everything is in Supabase.
 
-Books are stored in the browser's `localStorage` as one JSON array under a single versioned key (`reading-list:v1`). Created books, edits and deletions are still there after a reload and after closing and reopening the tab.
+Check that each row belongs to the right user (SQL Editor, `select user_id, title from books order by user_id;`): the two accounts' books carry two different `user_id` values, matching the ids in Authentication → Users.
 
-I compared the options with sources from MDN (Web Storage API, Storage quotas and eviction criteria, IndexedDB API, HTTP cookies):
+![SQL Editor showing books grouped by user_id for two accounts](docs/rls-query.png)
 
-| Option | Why it was / wasn't chosen |
-|---|---|
-| **localStorage** (chosen) | Survives closing the tab, about 5 MiB per origin (plenty for a personal list), no library needed, and simple JSON in and out. |
-| sessionStorage | Cleared when the tab closes, so it fails the persistence requirement. |
-| IndexedDB | Works, but is asynchronous and transactional, and is meant for larger structured data than this app has. |
-| Cookies | About 4 KB each and sent with every request, so unsuitable for a list of books. |
-
-Caveats: browsers can evict site data under disk pressure or if you clear it, and private windows don't keep localStorage. All storage access lives in `lib/storage.ts` and is wrapped in try/catch, so a blocked or full store shows an error instead of crashing.
+How a book is created: the add form calls the `addBook` server action, which checks you are signed in, validates the fields, and inserts a row; the database stamps it with your `user_id` and a `created_at`. The page then re-reads your rows from Supabase.
 
 ## Database migrations
 
@@ -68,13 +75,13 @@ supabase db push --remote
 
 ## Project layout
 
-- `app/`: routes. `/` is the list, `/books/[id]` is the detail page, and `not-found.tsx` handles unknown addresses.
-- `app/icon.svg`: the favicon (a bookmark on an oxblood square).
-- `components/`: the list with search, filters and sort (`Library`), the add form, the detail and edit form (`BookDetail`), the header wordmark and the home-page masthead, and small shared pieces such as the star rating.
-- `lib/items.ts`: the Item type, statuses, tag parsing and link normalisation.
-- `lib/storage.ts`: the only code that touches `localStorage`.
-- `lib/useItems.ts`: a React hook that reads the stored list without server/client mismatches.
-- `AGENTS.md`: project notes and rules for the coding agent.
+- `app/(private)/`: the protected area. `page.tsx` is the list, `books/[id]` the detail page, `actions.ts` the server actions (add, update, delete, restore), and `layout.tsx` the server-side sign-in check.
+- `app/login/`: the sign-in page and the sign-in/sign-out actions.
+- `proxy.ts` and `lib/supabase/`: session refresh and redirect for signed-out visitors, plus the server Supabase client.
+- `lib/books.ts`: reads books from Supabase. `lib/items.ts`: the Item type, statuses, tag parsing and link normalisation. `lib/backup.ts`: the backup file format.
+- `components/`: the list with search, filters and sort (`Library`), the add form, the detail and edit form (`BookDetail`), the login form, the header wordmark and the home-page masthead, and small shared pieces such as the star rating.
+- `supabase/migrations/`: the full history of the database structure.
+- `app/icon.svg`: the favicon. `AGENTS.md`: project notes and rules for the coding agent.
 
 ## Built with Claude Code
 

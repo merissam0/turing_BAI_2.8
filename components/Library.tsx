@@ -5,8 +5,7 @@ import Link from "next/link";
 import AddBookForm from "./AddBookForm";
 import Stars from "./Stars";
 import { inputClass } from "./Field";
-import { useItems } from "@/lib/useItems";
-import { formatAdded, STATUS_LABELS, STATUSES, type Status } from "@/lib/items";
+import { formatAdded, STATUS_LABELS, STATUSES, type Item, type Status } from "@/lib/items";
 
 type Sort = "newest" | "oldest" | "title";
 
@@ -16,18 +15,17 @@ const SORT_LABELS: Record<Sort, string> = {
   title: "Title A–Z",
 };
 
-export default function Library() {
-  const items = useItems();
+export default function Library({ items }: { items: Item[] }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status | "all">("all");
   const [tag, setTag] = useState("all");
   const [sort, setSort] = useState<Sort>("newest");
 
-  const allTags = items ? [...new Set(items.flatMap((i) => i.tags))].sort() : [];
+  const allTags = [...new Set(items.flatMap((i) => i.tags))].sort();
   // A tag filter pointing at a tag that no longer exists (book edited or deleted) matches everything.
   const activeTag = allTags.includes(tag) ? tag : "all";
   const needle = query.trim().toLowerCase();
-  const visible = (items ?? []).filter(
+  const visible = items.filter(
     (i) =>
       (status === "all" || i.status === status) &&
       (activeTag === "all" || i.tags.includes(activeTag)) &&
@@ -51,9 +49,7 @@ export default function Library() {
   return (
     <div className="space-y-12">
       <AddBookForm />
-      {items === null ? (
-        <p className="text-muted">Loading your books…</p>
-      ) : items.length === 0 ? (
+      {items.length === 0 ? (
         <div className="flex flex-col items-center py-10 text-center">
           <svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true" className="text-accent">
             <path d="M32 10C25 6 14 5 4 7v33c10-2 21-1 28 3 7-4 18-5 28-3V7c-10-2-21-1-28 3z" />

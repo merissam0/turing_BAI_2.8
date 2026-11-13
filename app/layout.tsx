@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Source_Serif_4 } from "next/font/google";
+import { Suspense } from "react";
+import SignOutButton from "@/components/SignOutButton";
 import Wordmark from "@/components/Wordmark";
 import "./globals.css";
 
@@ -29,8 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <header className="border-b border-rule">
-          <div className="mx-auto w-full max-w-[680px] px-5 py-6 sm:px-0">
+          <div className="mx-auto flex w-full max-w-[680px] items-center justify-between gap-4 px-5 py-6 sm:px-0">
             <Wordmark />
+            <Suspense fallback={null}>
+              <SignOutButton />
+            </Suspense>
           </div>
         </header>
         <main className="mx-auto w-full max-w-[680px] flex-1 px-5 py-12 sm:px-0">

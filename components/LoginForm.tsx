@@ -2,12 +2,13 @@
 
 import { useActionState } from "react";
 import Field, { inputClass } from "./Field";
-import { signIn, type SignInState } from "@/app/login/actions";
+import { signIn, signInWithGitHub, type SignInState } from "@/app/login/actions";
 
-export default function LoginForm() {
+export default function LoginForm({ githubError = false }: { githubError?: boolean }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {});
   return (
-    <form action={action} className="mt-8 space-y-5">
+    <div className="mt-8 space-y-6">
+    <form action={action} className="space-y-5">
       <Field label="Email">
         <input name="email" type="email" autoComplete="email" required className={inputClass} />
       </Field>
@@ -25,5 +26,22 @@ export default function LoginForm() {
         {state.error && <p role="alert" className="text-sm text-accent">{state.error}</p>}
       </div>
     </form>
+    <div className="flex items-center gap-3" aria-hidden="true">
+      <span className="h-px flex-1 bg-rule" />
+      <span className="label-caps">or</span>
+      <span className="h-px flex-1 bg-rule" />
+    </div>
+    <form action={signInWithGitHub}>
+      <button
+        type="submit"
+        className="min-h-11 w-full rounded-sm border border-rule bg-white/60 px-5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+      >
+        Continue with GitHub
+      </button>
+      {githubError && (
+        <p role="alert" className="mt-3 text-sm text-accent">Couldn&rsquo;t sign in with GitHub. Please try again.</p>
+      )}
+    </form>
+    </div>
   );
 }

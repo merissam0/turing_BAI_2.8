@@ -4,7 +4,11 @@ A small, single-user reading list for books, built with Next.js (App Router), Ty
 
 **App chosen:** the existing Reading List app (not the notes app or a new one), extended from a browser-only app into a full-stack app with a database and authentication.
 
-**Optional task delivered:** *Track database changes with migrations*, built on its own branch and merged through [pull request #4](https://github.com/TuringCollegeSubmissions/mmolin-BAI.1.8/pull/4). See [Database migrations](#database-migrations).
+**Optional tasks delivered** (each on its own branch and merged pull request):
+
+1. *Track database changes with migrations*: [PR #2](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/2). See [Database migrations](#database-migrations).
+2. *Server-side search*: [PR #4](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/4). See [Server-side search](#server-side-search-optional-task).
+3. *GitHub social login*: [PR #5](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/5). See [GitHub login](#github-login-optional-task).
 
 ![Reading List screenshot: the signed-in home page](docs/screenshot.png)
 
@@ -68,13 +72,13 @@ Setup (once):
 
 Note: if the GitHub account's verified email matches an existing email/password user, Supabase links them to the same user, so they share one list. To check that accounts are separate, use a GitHub account with a different email.
 
-Delivered on its own branch (`github-login`) and pull request.
+Delivered on its own branch (`github-login`) and merged through [pull request #5](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/5).
 
 ## Server-side search (optional task)
 
 The search box on the home page queries Supabase directly. Typing (after a short pause) puts the text in the address (`/?q=dune`); the server then asks the database for only the matching rows with `title ILIKE '%dune%' OR author ILIKE '%dune%'` (`listBooks` in `lib/books.ts`), so the browser never filters books by text. Row Level Security still applies, so a search only ever sees the signed-in user's books. `%`, `_`, quotes and commas typed in the box are escaped so they are matched literally. The status and tag filters and the sort stay in the browser and work on the rows the search returned. The masthead counts and tag list come from a separate light query (`getSummary`), so they don't change while searching, and "Download backup" now fetches the full list when clicked.
 
-Delivered on its own branch (`search-server-side`) and pull request.
+Delivered on its own branch (`search-server-side`) and merged through [pull request #4](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/4).
 
 ## Database migrations
 

@@ -1,17 +1,11 @@
-"use client";
+import type { Item } from "@/lib/items";
 
-import { useItems } from "@/lib/useItems";
-
-export default function Masthead() {
-  const items = useItems();
-  let summary = " "; // keeps the line's height while storage loads
-  if (items) {
-    if (items.length === 0) summary = "No books yet";
-    else {
-      const read = items.filter((i) => i.status === "read").length;
-      const current = items.filter((i) => i.status === "currently-reading").length;
-      summary = [`${items.length} ${items.length === 1 ? "book" : "books"}`, `${read} read`, `${current} currently reading`].join(" · ");
-    }
+export default function Masthead({ items }: { items: Item[] }) {
+  let summary = "No books yet";
+  if (items.length > 0) {
+    const read = items.filter((i) => i.status === "read").length;
+    const current = items.filter((i) => i.status === "currently-reading").length;
+    summary = [`${items.length} ${items.length === 1 ? "book" : "books"}`, `${read} read`, `${current} currently reading`].join(" · ");
   }
   return (
     <div className="mb-12">

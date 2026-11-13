@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Field, { inputClass } from "./Field";
 import { normaliseLink, parseTags, STATUS_LABELS, STATUSES, type Status } from "@/lib/items";
-import { addItem } from "@/lib/storage";
+import { addBook } from "@/app/(private)/actions";
 
 export default function AddBookForm() {
   const [title, setTitle] = useState("");
@@ -13,6 +13,7 @@ export default function AddBookForm() {
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
   const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -20,22 +21,24 @@ export default function AddBookForm() {
     if (!cleanTitle) return setError("Please enter a title.");
     const cleanLink = normaliseLink(link);
     if (cleanLink === null) return setError("That link doesn't look like a web address.");
-    const saved = addItem({
-      title: cleanTitle,
-      author: author.trim(),
-      link: cleanLink,
-      status,
-      description: description.trim(),
-      tags: parseTags(tags),
+    startTransition(async () => {
+      const result = await addBook({
+        title: cleanTitle,
+        author: author.trim(),
+        link: cleanLink,
+        status,
+        description: description.trim(),
+        tags: parseTags(tags),
+      });
+      if (result.error) return setError(result.error);
+      setTitle("");
+      setAuthor("");
+      setLink("");
+      setStatus("want-to-read");
+      setDescription("");
+      setTags("");
+      setError("");
     });
-    if (!saved) return setError("Your browser wouldn't save this book (storage may be full or blocked).");
-    setTitle("");
-    setAuthor("");
-    setLink("");
-    setStatus("want-to-read");
-    setDescription("");
-    setTags("");
-    setError("");
   }
 
   return (
@@ -68,8 +71,8 @@ export default function AddBookForm() {
         <textarea className={inputClass} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" className="min-h-11 rounded-sm bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-85">
-          Add book
+        <button type="submit" disabled={pending} className="min-h-11 rounded-sm bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-60">
+          {pending ? "Adding…" : "Add book"}
         </button>
         {error && <p role="alert" className="text-sm text-accent">{error}</p>}
       </div>

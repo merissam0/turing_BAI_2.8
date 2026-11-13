@@ -77,3 +77,25 @@ export function toItem(value: unknown): Item | null {
   if (!valid) return null;
   return { ...(v as Omit<Item, "author">), author: typeof v.author === "string" ? v.author : "" };
 }
+
+// A row of the Supabase `books` table (snake_case columns).
+export type BookRow = {
+  id: string;
+  title: string;
+  author: string;
+  link: string;
+  status: Status;
+  description: string;
+  tags: string[];
+  notes: string;
+  rating: number | null;
+  review: string;
+  created_at: string;
+};
+
+export function fromRow(row: BookRow): Item {
+  const { created_at, ...rest } = row;
+  return { ...rest, createdAt: created_at };
+}
+
+export const BOOK_COLUMNS = "id,title,author,link,status,description,tags,notes,rating,review,created_at";

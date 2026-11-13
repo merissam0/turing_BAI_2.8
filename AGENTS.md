@@ -106,7 +106,7 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   and the unused starter SVGs (and so the `public/` folder) were removed.
 - The list has a sort dropdown (newest first by default, oldest first, title A–Z). Sorting is
   display only and does not reorder stored data.
-- Filter and sort state is plain React state, so it resets on reload (not in the URL).
+- Status/tag filter and sort state is plain React state, so it resets on reload; the search text lives in the URL (`?q=`).
 - Persistence: Supabase (Postgres) with Row Level Security, replacing the earlier localStorage version
   (which was chosen over sessionStorage, IndexedDB and cookies). Accounts are made in the Supabase dashboard.
 

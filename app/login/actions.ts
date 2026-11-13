@@ -11,7 +11,13 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
   if (!email || !password) return { error: "Please enter your email and password." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "That email and password don't match an account." };
+  if (error) {
+    if (error.code === "email_not_confirmed") {
+      return { error: "Please confirm your email first (check your inbox), or ask for the account to be auto-confirmed." };
+    }
+    if (error.code === "invalid_credentials") return { error: "That email and password don't match an account." };
+    return { error: `Couldn't sign in: ${error.message}` };
+  }
   redirect("/");
 }
 

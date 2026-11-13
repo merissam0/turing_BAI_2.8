@@ -25,8 +25,10 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const onLogin = request.nextUrl.pathname === "/login";
-  if (!user && !onLogin) {
+  const path = request.nextUrl.pathname;
+  const onLogin = path === "/login";
+  // The OAuth callback is reached before a session exists, so it must stay public.
+  if (!user && !onLogin && path !== "/auth/callback") {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

@@ -60,6 +60,8 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   Restore inserts only ids not already in the database (ids must be UUIDs).
 
 ## Pages
+- `/login` also has "Continue with GitHub" (`signInWithGitHub` -> Supabase OAuth -> `app/auth/callback/route.ts` exchanges the code for a session).
+  `proxy.ts` keeps `/auth/callback` public. GitHub OAuth app + provider are configured in the GitHub/Supabase dashboards, not in code.
 - `/login`: email/password sign-in (`components/LoginForm.tsx`, actions in `app/login/actions.ts`). `proxy.ts` redirects
   every signed-out request to `/login` (and signed-in visitors away from it); `app/(private)/layout.tsx` re-checks
   the user on the server. `SignOutButton` (header, in `<Suspense>`) shows the email and signs out.

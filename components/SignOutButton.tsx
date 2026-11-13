@@ -1,9 +1,11 @@
+import { connection } from "next/server";
 import { signOut } from "@/app/login/actions";
 import { createClient } from "@/lib/supabase/server";
 
 // Shows the signed-in email and a sign-out button; renders nothing for a signed-out visitor.
 // Reads the session cookie, so the layout wraps it in <Suspense>.
 export default async function SignOutButton() {
+  await connection(); // the session check uses the current time, so wait for a real request
   const supabase = await createClient();
   const {
     data: { user },

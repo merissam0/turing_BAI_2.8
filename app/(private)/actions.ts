@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { listBooks } from "@/lib/books";
 import { normaliseLink, parseTags, STATUSES, toItem, type Item, type ItemInput, type Status } from "@/lib/items";
 
 type Result = { error?: string };
@@ -50,6 +51,16 @@ function clean(input: Partial<Fields> & { tags?: string[] }): { value: Record<st
     if (input[k] !== undefined) value[k] = String(input[k]);
   }
   return { value };
+}
+
+// Reads the whole list on demand for "Download backup".
+export async function exportBooks(): Promise<{ error: string } | { items: Item[] }> {
+  if (!(await requireUser())) return { error: "You are signed out. Please sign in again." };
+  try {
+    return { items: await listBooks() };
+  } catch {
+    return { error: "Couldn't read your books. Please try again." };
+  }
 }
 
 export async function addBook(input: ItemInput): Promise<Result> {

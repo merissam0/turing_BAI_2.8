@@ -1,17 +1,20 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { Item } from "@/lib/items";
 import { backupFilename, buildBackup, parseBackup } from "@/lib/backup";
-import { restoreBooks } from "@/app/(private)/actions";
+import { exportBooks, restoreBooks } from "@/app/(private)/actions";
 
-export default function BackupSection({ items }: { items: Item[] }) {
-  const count = items.length;
+export default function BackupSection({ count }: { count: number }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
-  function download() {
-    const blob = new Blob([JSON.stringify(buildBackup(items), null, 2)], { type: "application/json" });
+  async function download() {
+    const result = await exportBooks();
+    if ("error" in result) {
+      setMessage({ text: result.error, error: true });
+      return;
+    }
+    const blob = new Blob([JSON.stringify(buildBackup(result.items), null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

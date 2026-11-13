@@ -14,7 +14,7 @@ A small, single-user reading list for books, built with Next.js (App Router), Ty
 - **Statuses:** Want to read, Currently reading, Read.
 - **Open a book** at its own address (`/books/<id>`) to edit its title, author, link, status, description, tags and notes. Once a book is marked Read you can also add a 1–5 star rating and a review.
 - **Delete** a book from its page.
-- **Find books** with a search box (matches title or author) and status and tag filters, which can be combined, and sort the list by newest, oldest or title A–Z.
+- **Find books** with a search box (matches title or author, searched in Supabase) and status and tag filters, which can be combined, and sort the list by newest, oldest or title A–Z.
 - **At a glance:** each row shows the status, a star rating for read books, the tags and the date added. The top of the page summarises the list, for example "5 books · 1 read · 1 currently reading".
 - **Sign in and out:** a sign-in page, and a "Sign out" button in the header once signed in. Signed-out visitors are redirected to `/login` from every other page.
 - **Private by account:** every book belongs to the user who created it, and a user only ever sees their own books.
@@ -54,6 +54,12 @@ Check that each row belongs to the right user (SQL Editor, `select user_id, titl
 ![SQL Editor showing books grouped by user_id for two accounts](docs/rls-query.png)
 
 How a book is created: the add form calls the `addBook` server action, which checks you are signed in, validates the fields, and inserts a row; the database stamps it with your `user_id` and a `created_at`. The page then re-reads your rows from Supabase.
+
+## Server-side search (optional task)
+
+The search box on the home page queries Supabase directly. Typing (after a short pause) puts the text in the address (`/?q=dune`); the server then asks the database for only the matching rows with `title ILIKE '%dune%' OR author ILIKE '%dune%'` (`listBooks` in `lib/books.ts`), so the browser never filters books by text. Row Level Security still applies, so a search only ever sees the signed-in user's books. `%`, `_`, quotes and commas typed in the box are escaped so they are matched literally. The status and tag filters and the sort stay in the browser and work on the rows the search returned. The masthead counts and tag list come from a separate light query (`getSummary`), so they don't change while searching, and "Download backup" now fetches the full list when clicked.
+
+Delivered on its own branch (`search-server-side`) and pull request.
 
 ## Database migrations
 

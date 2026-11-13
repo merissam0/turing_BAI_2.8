@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AddBookForm from "./AddBookForm";
 import Stars from "./Stars";
 import { inputClass } from "./Field";
+import type { Summary } from "@/lib/books";
 import { formatAdded, STATUS_LABELS, STATUSES, type Item, type Status } from "@/lib/items";
 
 type Sort = "newest" | "oldest" | "title";
@@ -15,21 +17,22 @@ const SORT_LABELS: Record<Sort, string> = {
   title: "Title A–Z",
 };
 
-export default function Library({ items }: { items: Item[] }) {
-  const [query, setQuery] = useState("");
+export default function Library({ items, query: searchedFor, summary }: { items: Item[]; query: string; summary: Summary }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  // The search text goes to the server (as ?q=) and Supabase returns only the matching books.
+  const [query, setQuery] = useState(searchedFor);
   const [status, setStatus] = useState<Status | "all">("all");
   const [tag, setTag] = useState("all");
   const [sort, setSort] = useState<Sort>("newest");
 
-  const allTags = [...new Set(items.flatMap((i) => i.tags))].sort();
+  const allTags = summary.tags;
   // A tag filter pointing at a tag that no longer exists (book edited or deleted) matches everything.
   const activeTag = allTags.includes(tag) ? tag : "all";
-  const needle = query.trim().toLowerCase();
   const visible = items.filter(
     (i) =>
       (status === "all" || i.status === status) &&
-      (activeTag === "all" || i.tags.includes(activeTag)) &&
-      (!needle || i.title.toLowerCase().includes(needle) || i.author.toLowerCase().includes(needle)),
+      (activeTag === "all" || i.tags.includes(activeTag)),
   );
   visible.sort((a, b) =>
     sort === "title"
@@ -38,7 +41,16 @@ export default function Library({ items }: { items: Item[] }) {
         ? a.createdAt.localeCompare(b.createdAt)
         : b.createdAt.localeCompare(a.createdAt),
   );
-  const filtering = needle !== "" || status !== "all" || activeTag !== "all";
+  const searching = searchedFor.trim() !== "";
+  const filtering = searching || status !== "all" || activeTag !== "all";
+
+  useEffect(() => {
+    if (query === searchedFor) return;
+    const t = setTimeout(() => {
+      startTransition(() => router.replace(query.trim() ? `/?q=${encodeURIComponent(query.trim())}` : "/"));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [query, searchedFor, router]);
 
   function clearFilters() {
     setQuery("");
@@ -49,7 +61,7 @@ export default function Library({ items }: { items: Item[] }) {
   return (
     <div className="space-y-12">
       <AddBookForm />
-      {items.length === 0 ? (
+      {summary.total === 0 ? (
         <div className="flex flex-col items-center py-10 text-center">
           <svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true" className="text-accent">
             <path d="M32 10C25 6 14 5 4 7v33c10-2 21-1 28 3 7-4 18-5 28-3V7c-10-2-21-1-28 3z" />
@@ -62,7 +74,7 @@ export default function Library({ items }: { items: Item[] }) {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className={`space-y-4 transition-opacity ${pending ? "opacity-60" : ""}`}>
           <div className="grid gap-3 sm:grid-cols-3">
             <input
               type="search"
@@ -106,7 +118,7 @@ export default function Library({ items }: { items: Item[] }) {
             </select>
           </div>
           <p className="min-h-5 text-sm text-muted" aria-live="polite">
-            {filtering ? `Showing ${visible.length} of ${items.length} books` : ""}
+            {filtering ? `Showing ${visible.length} of ${summary.total} books` : ""}
           </p>
           {visible.length === 0 ? (
             <p className="border-t border-rule pt-4 text-muted">

@@ -86,7 +86,8 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 - Title, author, link and status are editable on the detail page too.
 - Only the title is required. Link is optional; `https://` is added if missing, and
   anything that is not an http(s) address is rejected.
-- List filters: status, search (case-insensitive match on title or author), and tag.
+- Search is server-side: `/?q=` -> `listBooks(q)` uses `ilike` on title/author in Supabase (wildcards escaped); status, tag and sort stay
+  client-side over the returned rows. `getSummary()` supplies whole-list counts and tags; backup download uses the `exportBooks` action.
 - If status changes from read to anything else, hide rating/review but keep the stored
   values so nothing is lost by accident.
 - Design direction: editorial. Source Serif 4 for titles and headings, Geist for body and
@@ -105,7 +106,7 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   and the unused starter SVGs (and so the `public/` folder) were removed.
 - The list has a sort dropdown (newest first by default, oldest first, title A–Z). Sorting is
   display only and does not reorder stored data.
-- Filter and sort state is plain React state, so it resets on reload (not in the URL).
+- Status/tag filter and sort state is plain React state, so it resets on reload; the search text lives in the URL (`?q=`).
 - Persistence: Supabase (Postgres) with Row Level Security, replacing the earlier localStorage version
   (which was chosen over sessionStorage, IndexedDB and cookies). Accounts are made in the Supabase dashboard.
 

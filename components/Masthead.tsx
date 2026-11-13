@@ -1,12 +1,10 @@
-import type { Item } from "@/lib/items";
+import type { Summary } from "@/lib/books";
 
-export default function Masthead({ items }: { items: Item[] }) {
-  let summary = "No books yet";
-  if (items.length > 0) {
-    const read = items.filter((i) => i.status === "read").length;
-    const current = items.filter((i) => i.status === "currently-reading").length;
-    summary = [`${items.length} ${items.length === 1 ? "book" : "books"}`, `${read} read`, `${current} currently reading`].join(" · ");
-  }
+export default function Masthead({ summary: s }: { summary: Summary }) {
+  const summary =
+    s.total === 0
+      ? "No books yet"
+      : [`${s.total} ${s.total === 1 ? "book" : "books"}`, `${s.read} read`, `${s.current} currently reading`].join(" · ");
   return (
     <div className="mb-12">
       <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Your books</h1>

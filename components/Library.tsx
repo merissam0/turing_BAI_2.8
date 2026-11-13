@@ -47,7 +47,9 @@ export default function Library({ items, query: searchedFor, summary }: { items:
   useEffect(() => {
     if (query === searchedFor) return;
     const t = setTimeout(() => {
-      startTransition(() => router.replace(query.trim() ? `/?q=${encodeURIComponent(query.trim())}` : "/"));
+      startTransition(() =>
+        router.replace(query.trim() ? `/?q=${encodeURIComponent(query.trim())}` : "/", { scroll: false }),
+      );
     }, 300);
     return () => clearTimeout(t);
   }, [query, searchedFor, router]);

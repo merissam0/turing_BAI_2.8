@@ -48,6 +48,24 @@ I compared the options with sources from MDN (Web Storage API, Storage quotas an
 
 Caveats: browsers can evict site data under disk pressure or if you clear it, and private windows don't keep localStorage. All storage access lives in `lib/storage.ts` and is wrapped in try/catch, so a blocked or full store shows an error instead of crashing.
 
+## Database migrations
+
+Every change to the database structure is a migration file in `supabase/migrations/`, not a manual edit in the Supabase dashboard. The history so far:
+
+| Migration | What it does |
+|---|---|
+| `20261113192033_create_books.sql` | Creates the `books` table (each row has a `user_id` owner), turns on Row Level Security, and adds select/insert/update/delete policies so a user can only reach their own rows. |
+
+Apply them to your linked project with the Supabase CLI:
+
+```bash
+supabase login
+supabase link --project-ref <your-project-ref>
+supabase db push --remote
+```
+
+`--remote` is needed with this CLI version; without it the command targets a local Docker database. To change the schema, create a new file with `supabase migration new <name>`, write the SQL, and push it the same way.
+
 ## Project layout
 
 - `app/`: routes. `/` is the list, `/books/[id]` is the detail page, and `not-found.tsx` handles unknown addresses.

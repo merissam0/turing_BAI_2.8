@@ -126,5 +126,5 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 - `lib/items.ts`: Item type, `fromRow`, `toItem` validator, tag parsing, link normalisation.
 - `lib/backup.ts`: backup file shape, builder, filename and `parseBackup`. No storage access.
 - `components/`: `Library` (list + filters), `AddBookForm`, `BookDetail` (edit form, delete), `BackupSection`,
-  `LoginForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `SignOutButton`, `Masthead`, `Field`, `Stars`, `NotFoundMessage`, `Wordmark`.
+  `PasswordInput` (password box with a show/hide eye button, used by every password field), `LoginForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `SignOutButton`, `Masthead`, `Field`, `Stars`, `NotFoundMessage`, `Wordmark`.
 - `supabase/migrations/`: schema history (create_books, grant_books_to_authenticated).

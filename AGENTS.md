@@ -62,6 +62,9 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 ## Pages
 - `/login` also has "Continue with GitHub" (`signInWithGitHub` -> Supabase OAuth -> `app/auth/callback/route.ts` exchanges the code for a session).
   `proxy.ts` keeps `/auth/callback` public. GitHub OAuth app + provider are configured in the GitHub/Supabase dashboards, not in code.
+- `/forgot-password` (public, `requestPasswordReset` -> `auth.resetPasswordForEmail`, same answer for any address) emails a link to
+  `/auth/callback?next=/reset-password`; the callback only accepts that one `next`. `/reset-password` is NOT public: it needs the recovery
+  session (proxy + server check) and `updatePassword` calls `auth.updateUser`. `lib/origin.ts` `getOrigin()` builds email/redirect URLs.
 - `/sign-up`: self-service registration (`components/SignUpForm.tsx`, `signUp` in `app/sign-up/actions.ts`, Supabase `auth.signUp`, min 8 chars).
   "Confirm email" is ON: the emailed link returns to `/auth/callback`, which exchanges the code for a session. `proxy.ts` treats `/login`
   and `/sign-up` as public auth pages (signed-in visitors are sent to `/`); the callback failure goes to `/login?error=callback`.

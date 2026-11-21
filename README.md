@@ -9,6 +9,8 @@ A small, single-user reading list for books, built with Next.js (App Router), Ty
 1. *Track database changes with migrations*: [PR #2](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/2). See [Database migrations](#database-migrations).
 2. *Server-side search*: [PR #4](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/4). See [Server-side search](#server-side-search-optional-task).
 3. *GitHub social login*: [PR #5](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/5). See [GitHub login](#github-login-optional-task).
+4. *Self-service sign-up*: [PR #8](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/8). See [Self-service sign-up](#self-service-sign-up-optional-task).
+5. *Password-reset email flow*: [PR #9](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/9). See [Forgot password](#forgot-password-optional-task).
 
 ![Reading List screenshot: the signed-in home page](docs/screenshot.png)
 
@@ -59,6 +61,16 @@ Check that each row belongs to the right user (SQL Editor, `select user_id, titl
 
 How a book is created: the add form calls the `addBook` server action, which checks you are signed in, validates the fields, and inserts a row; the database stamps it with your `user_id` and a `created_at`. The page then re-reads your rows from Supabase.
 
+## Forgot password (optional task)
+
+The sign-in page has a "Forgot your password?" link to `/forgot-password`. Enter your email and Supabase Auth sends a reset email (`auth.resetPasswordForEmail`, in `app/forgot-password/actions.ts`). The page always answers "If an account exists for this address, we sent a link", whether or not the address is registered, so it can't be used to find out who has an account.
+
+The link in the email goes through Supabase and returns to `/auth/callback?next=/reset-password`. The callback swaps the one-time code for a short-lived session cookie and forwards to `/reset-password` (only `/reset-password` is accepted as a `next` destination). That page, which signed-out visitors can't open (`proxy.ts` and a server check both redirect them to `/login`), asks for a new password twice (at least 8 characters) and calls `auth.updateUser({ password })`. Afterwards the user is signed in and lands on `/`. The old password stops working.
+
+Setup: the same Redirect URLs as sign-up (`http://localhost:3000/**`). To test locally, use a test account with an email address you can open, request the link, open it in the same browser, set a new password, then sign out and sign in with it. Supabase's built-in email sender is rate-limited, so wait a few minutes if you see "Too many emails were sent".
+
+Delivered on its own branch (`forgot-password`) and merged through [pull request #9](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/9).
+
 ## Self-service sign-up (optional task)
 
 New users can register themselves at `/sign-up` with an email address and a password (at least 8 characters); the sign-in page links to it. Nothing is created by hand in the dashboard.
@@ -67,7 +79,7 @@ How it works: the form calls the `signUp` server action (`app/sign-up/actions.ts
 
 Setup: Confirm email on, and Authentication → URL Configuration with Site URL `http://localhost:3000` and `http://localhost:3000/**` in Redirect URLs (the same entries GitHub login needs). Supabase's built-in email sender is rate-limited to a few emails per hour, so repeated sign-ups can show "Too many emails were sent"; wait a few minutes. Open the confirmation link in the same browser that submitted the form.
 
-Delivered on its own branch (`sign-up`) and pull request.
+Delivered on its own branch (`sign-up`) and merged through [pull request #8](https://github.com/TuringCollegeSubmissions/mmolin-BAI.2.8/pull/8).
 
 ## GitHub login (optional task)
 
@@ -112,6 +124,7 @@ supabase db push --remote
 
 - `app/(private)/`: the protected area. `page.tsx` is the list, `books/[id]` the detail page, `actions.ts` the server actions (add, update, delete, restore), and `layout.tsx` the server-side sign-in check.
 - `app/sign-up/`: the sign-up page and its `signUp` action.
+- `app/forgot-password/` and `app/reset-password/`: request a reset email, then choose a new password.
 - `app/login/`: the sign-in page and the sign-in/sign-out/GitHub actions. `app/auth/callback/route.ts`: finishes GitHub sign-in and email confirmation.
 - `proxy.ts` and `lib/supabase/`: session refresh and redirect for signed-out visitors, plus the server Supabase client.
 - `lib/books.ts`: reads books from Supabase. `lib/items.ts`: the Item type, statuses, tag parsing and link normalisation. `lib/backup.ts`: the backup file format.

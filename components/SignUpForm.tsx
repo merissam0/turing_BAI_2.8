@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import Field, { inputClass } from "./Field";
+import PasswordInput from "./PasswordInput";
 import { signUp, type SignUpState } from "@/app/sign-up/actions";
 
 export default function SignUpForm() {
@@ -31,7 +32,7 @@ export default function SignUpForm() {
           <input name="email" type="email" autoComplete="email" required className={inputClass} />
         </Field>
         <Field label="Password" hint="At least 8 characters">
-          <input name="password" type="password" autoComplete="new-password" minLength={8} required className={inputClass} />
+          <PasswordInput name="password" autoComplete="new-password" minLength={8} required />
         </Field>
         <div className="flex flex-wrap items-center gap-4">
           <button

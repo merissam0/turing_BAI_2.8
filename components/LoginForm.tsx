@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import Field, { inputClass } from "./Field";
+import PasswordInput from "./PasswordInput";
 import { signIn, signInWithGitHub, type SignInState } from "@/app/login/actions";
 
 export default function LoginForm({ notice = null }: { notice?: string | null }) {
@@ -14,7 +15,7 @@ export default function LoginForm({ notice = null }: { notice?: string | null })
         <input name="email" type="email" autoComplete="email" required className={inputClass} />
       </Field>
       <Field label="Password">
-        <input name="password" type="password" autoComplete="current-password" required className={inputClass} />
+        <PasswordInput name="password" autoComplete="current-password" required />
       </Field>
       <p className="-mt-2 text-sm">
         <Link href="/forgot-password" className="text-accent underline underline-offset-4">Forgot your password?</Link>

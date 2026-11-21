@@ -23,6 +23,7 @@ A small, single-user reading list for books, built with Next.js (App Router), Ty
 - **Find books** with a search box (matches title or author, searched in Supabase) and status and tag filters, which can be combined, and sort the list by newest, oldest or title A–Z.
 - **At a glance:** each row shows the status, a star rating for read books, the tags and the date added. The top of the page summarises the list, for example "5 books · 1 read · 1 currently reading".
 - **Sign in and out:** a sign-in page (email/password, or "Continue with GitHub"), a sign-up page, and a "Sign out" button in the header once signed in. Signed-out visitors are redirected to `/login` from every other page.
+- **Show/hide password:** every password box has an eye button to reveal what you typed, so you can check it before submitting.
 - **Private by account:** every book belongs to the user who created it, and a user only ever sees their own books.
 - **Back up your list:** a "Download backup" button at the bottom of the home page saves your books as a JSON file. "Restore from backup" reads that file back into the signed-in account and adds any books not already there; it never overwrites or removes existing books.
 - **Friendly empty and not-found states:** a message when the list is empty or no books match the filters, and a "not found" page for an unknown book or address.

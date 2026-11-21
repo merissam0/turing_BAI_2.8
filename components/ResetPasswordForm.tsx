@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import Field, { inputClass } from "./Field";
+import Field from "./Field";
+import PasswordInput from "./PasswordInput";
 import { updatePassword, type ResetState } from "@/app/reset-password/actions";
 
 export default function ResetPasswordForm() {
@@ -9,10 +10,10 @@ export default function ResetPasswordForm() {
   return (
     <form action={action} className="mt-8 space-y-5">
       <Field label="New password" hint="At least 8 characters">
-        <input name="password" type="password" autoComplete="new-password" minLength={8} required className={inputClass} />
+        <PasswordInput name="password" autoComplete="new-password" minLength={8} required />
       </Field>
       <Field label="Confirm new password">
-        <input name="confirm" type="password" autoComplete="new-password" minLength={8} required className={inputClass} />
+        <PasswordInput name="confirm" autoComplete="new-password" minLength={8} required />
       </Field>
       <div className="flex flex-wrap items-center gap-4">
         <button

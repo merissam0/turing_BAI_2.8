@@ -20,7 +20,7 @@ A small, single-user reading list for books, built with Next.js (App Router), Ty
 - **Delete** a book from its page.
 - **Find books** with a search box (matches title or author, searched in Supabase) and status and tag filters, which can be combined, and sort the list by newest, oldest or title A–Z.
 - **At a glance:** each row shows the status, a star rating for read books, the tags and the date added. The top of the page summarises the list, for example "5 books · 1 read · 1 currently reading".
-- **Sign in and out:** a sign-in page (email/password, or "Continue with GitHub"), and a "Sign out" button in the header once signed in. Signed-out visitors are redirected to `/login` from every other page.
+- **Sign in and out:** a sign-in page (email/password, or "Continue with GitHub"), a sign-up page, and a "Sign out" button in the header once signed in. Signed-out visitors are redirected to `/login` from every other page.
 - **Private by account:** every book belongs to the user who created it, and a user only ever sees their own books.
 - **Back up your list:** a "Download backup" button at the bottom of the home page saves your books as a JSON file. "Restore from backup" reads that file back into the signed-in account and adds any books not already there; it never overwrites or removes existing books.
 - **Friendly empty and not-found states:** a message when the list is empty or no books match the filters, and a "not found" page for an unknown book or address.
@@ -35,7 +35,7 @@ If you switch a book back from Read, its rating and review are hidden but kept, 
    - `NEXT_PUBLIC_SUPABASE_URL`: Project Settings → API (the Project URL).
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Project Settings → API Keys (the `sb_publishable_…` key). Never put the secret/service-role key in this app.
 3. Create the database with the migrations (see below): `supabase login`, `supabase link --project-ref <ref>`, `supabase db push --remote`.
-4. Create a test account: dashboard → Authentication → Users → Add user → Create new user, with an email and password and "Auto Confirm User" ticked. (There is no sign-up page.)
+4. Create a test account: dashboard → Authentication → Users → Add user → Create new user, with an email and password and "Auto Confirm User" ticked. (You can also register on the app's own `/sign-up` page.)
 5. Run the app:
 
 ```bash
@@ -58,6 +58,16 @@ Check that each row belongs to the right user (SQL Editor, `select user_id, titl
 ![SQL Editor showing books grouped by user_id for two accounts](docs/rls-query.png)
 
 How a book is created: the add form calls the `addBook` server action, which checks you are signed in, validates the fields, and inserts a row; the database stamps it with your `user_id` and a `created_at`. The page then re-reads your rows from Supabase.
+
+## Self-service sign-up (optional task)
+
+New users can register themselves at `/sign-up` with an email address and a password (at least 8 characters); the sign-in page links to it. Nothing is created by hand in the dashboard.
+
+How it works: the form calls the `signUp` server action (`app/sign-up/actions.ts`), which uses Supabase Auth (`auth.signUp`). With **Confirm email** turned on (Authentication → Sign In / Providers → Email), Supabase sends a confirmation email and the page says "Check your inbox". The link in that email goes through Supabase and back to `/auth/callback` (the same route GitHub login uses), which swaps the one-time code for a session cookie and sends the new user to `/`. Until the link is opened the account can't sign in. If the address is already registered, the form says so, and a weak or too-short password is rejected. If Confirm email is off, sign-up signs the user in immediately.
+
+Setup: Confirm email on, and Authentication → URL Configuration with Site URL `http://localhost:3000` and `http://localhost:3000/**` in Redirect URLs (the same entries GitHub login needs). Supabase's built-in email sender is rate-limited to a few emails per hour, so repeated sign-ups can show "Too many emails were sent"; wait a few minutes. Open the confirmation link in the same browser that submitted the form.
+
+Delivered on its own branch (`sign-up`) and pull request.
 
 ## GitHub login (optional task)
 
@@ -101,7 +111,8 @@ supabase db push --remote
 ## Project layout
 
 - `app/(private)/`: the protected area. `page.tsx` is the list, `books/[id]` the detail page, `actions.ts` the server actions (add, update, delete, restore), and `layout.tsx` the server-side sign-in check.
-- `app/login/`: the sign-in page and the sign-in/sign-out/GitHub actions. `app/auth/callback/route.ts`: finishes the GitHub sign-in.
+- `app/sign-up/`: the sign-up page and its `signUp` action.
+- `app/login/`: the sign-in page and the sign-in/sign-out/GitHub actions. `app/auth/callback/route.ts`: finishes GitHub sign-in and email confirmation.
 - `proxy.ts` and `lib/supabase/`: session refresh and redirect for signed-out visitors, plus the server Supabase client.
 - `lib/books.ts`: reads books from Supabase. `lib/items.ts`: the Item type, statuses, tag parsing and link normalisation. `lib/backup.ts`: the backup file format.
 - `components/`: the list with search, filters and sort (`Library`), the add form, the detail and edit form (`BookDetail`), the login form, the header wordmark and the home-page masthead, and small shared pieces such as the star rating.

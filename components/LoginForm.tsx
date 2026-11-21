@@ -16,6 +16,9 @@ export default function LoginForm({ notice = null }: { notice?: string | null })
       <Field label="Password">
         <input name="password" type="password" autoComplete="current-password" required className={inputClass} />
       </Field>
+      <p className="-mt-2 text-sm">
+        <Link href="/forgot-password" className="text-accent underline underline-offset-4">Forgot your password?</Link>
+      </p>
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"

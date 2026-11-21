@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import Field, { inputClass } from "./Field";
 import { signIn, signInWithGitHub, type SignInState } from "@/app/login/actions";
 
-export default function LoginForm({ githubError = false }: { githubError?: boolean }) {
+export default function LoginForm({ notice = null }: { notice?: string | null }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {});
   return (
     <div className="mt-8 space-y-6">
@@ -38,10 +39,12 @@ export default function LoginForm({ githubError = false }: { githubError?: boole
       >
         Continue with GitHub
       </button>
-      {githubError && (
-        <p role="alert" className="mt-3 text-sm text-accent">Couldn&rsquo;t sign in with GitHub. Please try again.</p>
-      )}
+      {notice && <p role="alert" className="mt-3 text-sm text-accent">{notice}</p>}
     </form>
+    <p className="text-sm text-muted">
+      New here?{" "}
+      <Link href="/sign-up" className="text-accent underline underline-offset-4">Create an account</Link>
+    </p>
     </div>
   );
 }

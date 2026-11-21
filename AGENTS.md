@@ -20,7 +20,7 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 ## Constraints
 - Runs locally only: `npm run dev`, viewed at http://localhost:3000
 - No deployment step and no public URL
-- Supabase for auth (email/password, accounts made in the dashboard; no sign-up page) and data.
+- Supabase for auth (email/password via `/sign-up` or the dashboard, plus GitHub) and data.
   Env vars in `.env.local` (gitignored; see `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use the service-role key in the app.
 - No user data in localStorage or sessionStorage.
@@ -62,6 +62,9 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 ## Pages
 - `/login` also has "Continue with GitHub" (`signInWithGitHub` -> Supabase OAuth -> `app/auth/callback/route.ts` exchanges the code for a session).
   `proxy.ts` keeps `/auth/callback` public. GitHub OAuth app + provider are configured in the GitHub/Supabase dashboards, not in code.
+- `/sign-up`: self-service registration (`components/SignUpForm.tsx`, `signUp` in `app/sign-up/actions.ts`, Supabase `auth.signUp`, min 8 chars).
+  "Confirm email" is ON: the emailed link returns to `/auth/callback`, which exchanges the code for a session. `proxy.ts` treats `/login`
+  and `/sign-up` as public auth pages (signed-in visitors are sent to `/`); the callback failure goes to `/login?error=callback`.
 - `/login`: email/password sign-in (`components/LoginForm.tsx`, actions in `app/login/actions.ts`). `proxy.ts` redirects
   every signed-out request to `/login` (and signed-in visitors away from it); `app/(private)/layout.tsx` re-checks
   the user on the server. `SignOutButton` (header, in `<Suspense>`) shows the email and signs out.
@@ -110,7 +113,7 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   display only and does not reorder stored data.
 - Status/tag filter and sort state is plain React state, so it resets on reload; the search text lives in the URL (`?q=`).
 - Persistence: Supabase (Postgres) with Row Level Security, replacing the earlier localStorage version
-  (which was chosen over sessionStorage, IndexedDB and cookies). Accounts are made in the Supabase dashboard.
+  (which was chosen over sessionStorage, IndexedDB and cookies). Accounts come from `/sign-up`, the Supabase dashboard, or GitHub.
 
 ## Code layout
 - `proxy.ts` + `lib/supabase/proxy.ts`: session refresh and redirect. `lib/supabase/server.ts`: cookie-based server client.

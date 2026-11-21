@@ -66,8 +66,8 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   `/auth/callback?next=/reset-password`; the callback only accepts that one `next`. `/reset-password` is NOT public: it needs the recovery
   session (proxy + server check) and `updatePassword` calls `auth.updateUser`. `lib/origin.ts` `getOrigin()` builds email/redirect URLs.
 - `/sign-up`: self-service registration (`components/SignUpForm.tsx`, `signUp` in `app/sign-up/actions.ts`, Supabase `auth.signUp`, min 8 chars).
-  "Confirm email" is ON: the emailed link returns to `/auth/callback`, which exchanges the code for a session. `proxy.ts` treats `/login`
-  and `/sign-up` as public auth pages (signed-in visitors are sent to `/`); the callback failure goes to `/login?error=callback`.
+  "Confirm email" is ON: the emailed link returns to `/auth/callback`, which exchanges the code for a session. `proxy.ts` treats `/login`,
+  `/sign-up` and `/forgot-password` as public auth pages (signed-in visitors are sent to `/`); the callback failure goes to `/login?error=callback`.
 - `/login`: email/password sign-in (`components/LoginForm.tsx`, actions in `app/login/actions.ts`). `proxy.ts` redirects
   every signed-out request to `/login` (and signed-in visitors away from it); `app/(private)/layout.tsx` re-checks
   the user on the server. `SignOutButton` (header, in `<Suspense>`) shows the email and signs out.
@@ -85,9 +85,8 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 - `app/error.tsx`: friendly fallback for unexpected render errors. In this Next version the
   recovery prop is `retry` (docs recommend it over `reset`); the app has no `global-error.tsx`.
 - Tab titles: root layout uses a title template (`%s · Reading List`, default `Reading List`);
-  `/books/[id]` exports a static "Book" title, and `BookDetail` sets `document.title` to the
-  book's own title once it loads (the data only exists in the browser).
-- The URL says `books`, but internal names (`lib/items.ts`, `useItems`, the `Item` type)
+  `/books/[id]` sets the book's own title server-side in `generateMetadata` (falls back to "Book").
+- The URL says `books`, but internal names (`lib/items.ts`, the `Item` type)
   still say "item". Leave them unless asked to rename.
 
 ## Decisions
@@ -120,9 +119,12 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 
 ## Code layout
 - `proxy.ts` + `lib/supabase/proxy.ts`: session refresh and redirect. `lib/supabase/server.ts`: cookie-based server client.
-- `lib/books.ts`: `listBooks`/`getBook` (reads). `app/(private)/actions.ts`: add/update/delete/restore.
+- `lib/books.ts`: `listBooks(search)`/`getBook`/`getSummary` (reads). `app/(private)/actions.ts`: add/update/delete/restore/`exportBooks`.
+- `lib/origin.ts`: `getOrigin()` for links in emails and OAuth redirects.
+- Auth pages: `app/login/` (+ `signIn`/`signOut`/`signInWithGitHub`), `app/sign-up/`, `app/forgot-password/`, `app/reset-password/`,
+  each with an `actions.ts`; `app/auth/callback/route.ts` finishes GitHub, email-confirmation and reset links.
 - `lib/items.ts`: Item type, `fromRow`, `toItem` validator, tag parsing, link normalisation.
 - `lib/backup.ts`: backup file shape, builder, filename and `parseBackup`. No storage access.
 - `components/`: `Library` (list + filters), `AddBookForm`, `BookDetail` (edit form, delete), `BackupSection`,
-  `LoginForm`, `SignOutButton`, `Masthead`, `Field`, `Stars`, `NotFoundMessage`, `Wordmark`.
+  `LoginForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `SignOutButton`, `Masthead`, `Field`, `Stars`, `NotFoundMessage`, `Wordmark`.
 - `supabase/migrations/`: schema history (create_books, grant_books_to_authenticated).

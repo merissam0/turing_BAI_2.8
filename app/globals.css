@@ -6,6 +6,21 @@
   --muted: #6b6258;
   --rule: #ddd5c8;
   --accent: #8a2d1f;
+  --surface: rgb(255 255 255 / 0.6);
+  --surface-soft: rgb(255 255 255 / 0.4);
+  color-scheme: light;
+}
+
+/* Dark theme: set as data-theme on <html> by the inline script in the root layout. */
+[data-theme="dark"] {
+  --background: #171410;
+  --foreground: #ece6db;
+  --muted: #a39a8d;
+  --rule: #3a342c;
+  --accent: #e0826e;
+  --surface: rgb(255 255 255 / 0.06);
+  --surface-soft: rgb(255 255 255 / 0.03);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -14,6 +29,8 @@
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-serif);
 }
@@ -39,3 +56,8 @@ body {
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* Theme toggle shows the theme it will switch to. */
+.theme-to-light { display: none; }
+[data-theme="dark"] .theme-to-dark { display: none; }
+[data-theme="dark"] .theme-to-light { display: inline; }

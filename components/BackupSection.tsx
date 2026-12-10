@@ -60,14 +60,14 @@ export default function BackupSection({ count }: { count: number }) {
         type="button"
         onClick={download}
         disabled={count === 0}
-        className="mt-4 min-h-11 rounded-sm border border-rule bg-white/60 px-5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-rule disabled:hover:text-inherit"
+        className="mt-4 min-h-11 rounded-sm border border-rule bg-surface px-5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-rule disabled:hover:text-inherit"
       >
         Download backup
       </button>
       <button
         type="button"
         onClick={() => fileInput.current?.click()}
-        className="ml-3 mt-4 min-h-11 rounded-sm border border-rule bg-white/60 px-5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+        className="ml-3 mt-4 min-h-11 rounded-sm border border-rule bg-surface px-5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
       >
         Restore from backup
       </button>

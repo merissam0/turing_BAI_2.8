@@ -42,7 +42,7 @@ export default function AddBookForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 rounded-sm border border-rule bg-white/40 p-5 sm:p-7">
+    <form onSubmit={onSubmit} className="space-y-5 rounded-sm border border-rule bg-surface-soft p-5 sm:p-7">
       <h2 className="font-serif text-xl font-semibold italic">Add a book</h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Title">

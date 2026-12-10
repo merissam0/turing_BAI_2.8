@@ -101,8 +101,8 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   controls; small-caps `label-caps` utility (in `globals.css`) for labels and status;
   ratings shown as stars (`components/Stars.tsx`); boxed inputs; 44px minimum tap targets;
   680px centred column; paper background `#faf7f2`, ink `#1f1b16`, muted `#6b6258`,
-  hairline rules `#ddd5c8`, oxblood accent `#8a2d1f`. No status dots. No dark mode yet
-  (deliberately left out). The add form stays always open on `/`.
+  hairline rules `#ddd5c8`, oxblood accent `#8a2d1f`. No status dots. Dark mode: `[data-theme="dark"]` overrides the colour variables in `globals.css` (bg `#171410`, ink `#ece6db`, muted `#a39a8d`, rule `#3a342c`, accent `#e0826e`);
+  `--surface`/`--surface-soft` replace the old white tints. The add form stays always open on `/`.
 - List rows show the author, tags and the added date (from `createdAt`, via `formatAdded`) on one muted
   italic second line; the detail page shows the date beside the status. Display only.
 - Visual polish: wordmark ("Reading List", semibold serif, no italics) with a small bookmark-ribbon SVG ornament (`components/Wordmark.tsx`);
@@ -114,6 +114,7 @@ title, author, link, status, description, tags, notes and (once read) a rating a
 - The list has a sort dropdown (newest first by default, oldest first, title A–Z). Sorting is
   display only and does not reorder stored data.
 - Status/tag filter and sort state is plain React state, so it resets on reload; the search text lives in the URL (`?q=`).
+- Theme: light/dark only, default follows the system until the toggle is used. Stored in a `theme` cookie (not localStorage; read client-side only, never in the root layout, which would make every page dynamic).
 - Persistence: Supabase (Postgres) with Row Level Security, replacing the earlier localStorage version
   (which was chosen over sessionStorage, IndexedDB and cookies). Accounts come from `/sign-up`, the Supabase dashboard, or GitHub.
 
@@ -125,6 +126,6 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   each with an `actions.ts`; `app/auth/callback/route.ts` finishes GitHub, email-confirmation and reset links.
 - `lib/items.ts`: Item type, `fromRow`, `toItem` validator, tag parsing, link normalisation.
 - `lib/backup.ts`: backup file shape, builder, filename and `parseBackup`. No storage access.
-- `components/`: `Library` (list + filters), `AddBookForm`, `BookDetail` (edit form, delete), `BackupSection`,
+- `components/`: `ThemeToggle` (header light/dark button; sets `data-theme` on `<html>`, saves a `theme` cookie; an inline script in `app/layout.tsx` applies cookie-or-system theme before first paint, so the layout stays static), `Library` (list + filters), `AddBookForm`, `BookDetail` (edit form, delete), `BackupSection`,
   `PasswordInput` (password box with a show/hide eye button, used by every password field), `LoginForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `SignOutButton`, `Masthead`, `Field`, `Stars`, `NotFoundMessage`, `Wordmark`.
 - `supabase/migrations/`: schema history (create_books, grant_books_to_authenticated).

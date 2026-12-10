@@ -39,7 +39,7 @@ export default function LoginForm({ notice = null }: { notice?: string | null })
     <form action={signInWithGitHub}>
       <button
         type="submit"
-        className="min-h-11 w-full rounded-sm border border-rule bg-white/60 px-5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+        className="min-h-11 w-full rounded-sm border border-rule bg-surface px-5 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
       >
         Continue with GitHub
       </button>

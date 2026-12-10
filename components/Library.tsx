@@ -133,7 +133,7 @@ export default function Library({ items, query: searchedFor, summary }: { items:
             <ul className="divide-y divide-rule border-y border-rule">
               {visible.map((item) => (
                 <li key={item.id}>
-                  <Link href={`/books/${item.id}`} className="group -mx-3 block rounded-sm px-3 py-5 transition-colors hover:bg-white/60">
+                  <Link href={`/books/${item.id}`} className="group -mx-3 block rounded-sm px-3 py-5 transition-colors hover:bg-surface">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                       <span className="font-serif text-[22px] font-semibold leading-snug transition-colors group-hover:text-accent">
                         {item.title}

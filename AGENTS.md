@@ -101,7 +101,7 @@ title, author, link, status, description, tags, notes and (once read) a rating a
   controls; small-caps `label-caps` utility (in `globals.css`) for labels and status;
   ratings shown as stars (`components/Stars.tsx`); boxed inputs; 44px minimum tap targets;
   680px centred column; paper background `#faf7f2`, ink `#1f1b16`, muted `#6b6258`,
-  hairline rules `#ddd5c8`, oxblood accent `#8a2d1f`. No status dots. Dark mode: `[data-theme="dark"]` overrides the colour variables in `globals.css` (bg `#171410`, ink `#ece6db`, muted `#a39a8d`, rule `#3a342c`, accent `#e0826e`);
+  hairline rules `#ddd5c8`, oxblood accent `#8a2d1f`. No status dots. Dark mode: `[data-theme="dark"]` overrides the colour variables in `globals.css` (bg `#171410`, ink `#ece6db`, muted `#a39a8d`, rule `#4a4237`, accent `#e0826e`);
   `--surface`/`--surface-soft` replace the old white tints. The add form stays always open on `/`.
 - List rows show the author, tags and the added date (from `createdAt`, via `formatAdded`) on one muted
   italic second line; the detail page shows the date beside the status. Display only.
